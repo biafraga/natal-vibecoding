@@ -32,12 +32,6 @@ Abre o endereço que aparecer no terminal (normalmente http://localhost:5173).
 
 `npm run build` confere os tipos do TypeScript e gera a versão final na pasta `dist/`.
 
-## Publicar no GitHub Pages
-
-O projeto já vem com uma automação em `.github/workflows/deploy.yml`.
-No GitHub, vá em **Settings > Pages > Source** e escolha **GitHub Actions**.
-Depois disso, cada push na branch `main` publica o site sozinho.
-
 ## Como o código está organizado
 
 ```
@@ -54,15 +48,3 @@ src/
   math.ts        funções pequenas de matemática e cor
   style.css      visual da página e da barrinha de controles
 ```
-
-## Por que ficou mais rápido
-
-- **Uma string por linha, não uma letra por vez.** A fonte é monoespaçada, então cada linha do presente vira poucas strings (uma por cor) com espaços no meio. São ~200 chamadas de desenho em vez de milhares.
-- **Cache do presente.** O presente parado vira uma imagem guardada. Quando uma letra muda, só aquela linha é redesenhada.
-- **Letras que caem somem.** Antes elas continuavam na lista pra sempre, sendo calculadas mesmo fora da tela.
-- **Física com passo fixo.** A animação anda na mesma velocidade em tela de 60Hz ou 120Hz (antes ficava 2x mais rápida em telas de 120Hz).
-- **Brilho calculado uma vez.** O brilho (`shadowBlur`) é caro: antes era recalculado em cada letra da fita e do laço a cada quadro. Agora ele é desenhado uma vez numa imagem e só vai sumindo.
-- **Letras voando são sprites.** Cada letra já vem pronta em 8 ângulos, então desenhar é só copiar a imagem.
-- **Balanço sem redesenhar.** O balanço do presente é uma inclinação da imagem pronta, não letra por letra.
-- **Som de papel de verdade.** Um chiado de papel fica rodando mudo e o volume sobe e desce suave enquanto você arrasta, em vez de um "tec" por movimento (que soava como bombinha).
-- **Canvas na resolução certa da tela.** Os textos da interface usam a fonte Inter, que vem junto no build (não depende do Google Fonts).
