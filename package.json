@@ -1,0 +1,19 @@
+{
+  "name": "natal-vibecoding",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Um presente de Natal interativo feito de letras.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^6.4.1"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.2"
+  }
+}

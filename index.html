@@ -1,180 +1,36 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<title>Presente de letrinhas</title>
-<meta name="claude:search" content="Um presente de Natal interativo feito de texto. Puxe o laço, rasgue o papel com som e abra a tampa para ver uma surpresa aleatória: mensagem, gatinho, boneco de neve ou biscoito. Bolinhas trocam as cores.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#e3f0f8;--ink:#1d2b53;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;text-align:center;padding:16px;box-sizing:border-box;transition:background .4s,color .4s}
-h1{font-weight:800;font-size:clamp(24px,7vw,38px);margin:4px 0}
-p{margin:4px;min-height:1.5em}
-canvas{display:block;margin:auto;width:100%;max-width:400px;touch-action:none;cursor:pointer}
-button{font:500 14px Montserrat,system-ui,sans-serif;color:inherit;background:transparent;border:2px solid currentColor;border-radius:99px;padding:8px 14px;margin:4px;cursor:pointer}
-#cores button{width:30px;height:30px;padding:0;vertical-align:middle}
-#cores button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
-</style>
-</head>
-<body>
-<h1>Um presente pra você</h1>
-<p id="dica" aria-live="polite"></p>
-<canvas id="c" width="800" height="960" aria-label="Presente de Natal feito de letras"></canvas>
-<div id="cores"></div>
-<div>
-<button id="passo">Próximo passo</button>
-<button id="de">Embrulhar de novo</button>
-<button id="som" aria-pressed="true">Som ligado</button>
-</div>
-<script>
-const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
-x.scale(2,2);
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#920D32">
+    <meta name="description" content="Um presente de Natal interativo feito de letras. Puxe o laço, rasgue o papel e abra a caixa.">
+    <title>Um presente pra você</title>
+    <meta name="claude:search" content="Um presente de Natal interativo feito só de letrinhas em fonte de máquina de escrever. Clique no laço pra desamarrar, arraste pra rasgar o papel com som e abra a caixa pra ver uma surpresa em ASCII. Fundo colorido com neve de símbolos e seis temas de cor.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  </head>
+  <body>
+    <canvas id="cena" aria-label="Presente de Natal feito de letras. Clique no laço para desamarrar, arraste para rasgar o papel e clique na caixa para abrir. A tecla espaço avança uma etapa."></canvas>
 
-// Cores: fundo, texto, papel 1, papel 2, fita
-const temas=[
-  {nome:'Neve',cores:['#e3f0f8','#1d2b53','#c8243b','#e85a6b','#d99400']},
-  {nome:'Pinheiro',cores:['#0f3d30','#f4fff9','#e5484d','#ff7b7f','#f2c14e']},
-  {nome:'Noite',cores:['#17213f','#eef4ff','#7867de','#a597ff','#ff7eb6']},
-  {nome:'Algodão doce',cores:['#ffe5ef','#5a1f3d','#13795b','#2fa57e','#d6336c']}
-];
-const MENSAGENS=[
-  'Que seu Natal seja cheio de carinho!',
-  'Que não falte rabanada nem abraço.',
-  'Seu presente: um Natal sem bug em produção.',
-  'Você tá na lista dos bonzinhos!',
-  'Que 2027 chegue cheio de coisa boa.'
-];
-const ARTES=[
-  {legenda:'Miau! Feliz Natal!',linhas:['    *    ','   /_\\   ','  /\\_/\\  ',' ( o.o ) ','  > ^ <  ',' /|   |\\ ','(_|   |_)']},
-  {legenda:'Um friozinho pra você!',linhas:['  _===_  ',' ( o.o ) ','>( : : )<',' ( : : ) ']},
-  {legenda:'Um biscoito fresquinho!',linhas:['   .---.   ','  ( ^_^ )  ',' __) o (__ ','(__  o  __)','  / /^\\ \\  ',' (_/   \\_) ']}
-];
-const DICAS=['Puxe o laço (clique nele).','Arraste por cima para rasgar o papel.','Toque na caixa para abrir a tampa.','Ho ho ho!'];
+    <header id="topo">
+      <p class="titulo">um presente pra você</p>
+      <p id="dica" aria-live="polite"></p>
+      <span id="etapa" aria-hidden="true"></span>
+    </header>
 
-let tema=temas[0].cores,fase=0,L=[],conf=[],tampa=0,arrastando=false;
-let sacola=[],surpresa=null,ultima=null,audio=null,comSom=true,ultimoSom=0;
+    <div id="controles" role="group" aria-label="Controles" inert>
+      <div id="acoes" role="group" aria-label="Ações">
+        <button type="button" class="ferramenta" id="passo" aria-label="Próximo passo" aria-keyshortcuts="Space" title="Próximo passo (espaço)"><span aria-hidden="true">→</span></button>
+        <button type="button" class="ferramenta" id="som" aria-label="Som" aria-pressed="true" aria-keyshortcuts="M" title="Som ligado (M)"><span aria-hidden="true">♪</span></button>
+      </div>
+      <div id="temas" role="group" aria-label="Temas de cor"></div>
+      <div id="fim">
+        <button type="button" id="reembrulhar" aria-label="Embrulhar de novo" aria-keyshortcuts="R" title="Embrulhar de novo (R)">↻</button>
+      </div>
+    </div>
 
-// Monta um bloco de letras a partir de linhas de texto, sem cortar palavras
-function bloco(tipo,x0,y0,linhas,rows){
-  for(let r=0;r<rows;r++)[...linhas[r%linhas.length]].forEach((ch,k)=>
-    L.push({tipo,ch,x:x0+k*11,y:y0+r*13,vx:0,vy:0,r:0,cai:false}));
-}
-function laco(){
-  let i=0;
-  for(let t=0;t<6.28;t+=.14)for(const s of[-1,1])
-    L.push({tipo:'laco',ch:'HO'[i++%2],x:200+s*(34+32*Math.cos(t))-5,y:165+20*Math.sin(t)*(1+.3*Math.cos(t)),vx:0,vy:0,r:0,cai:false});
-}
-function novo(){
-  L=[];conf=[];tampa=0;surpresa=null;
-  bloco('caixa',51,234,['▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒'],15);
-  for(const px of[51,216])bloco('papel',px,234,['HOHOHO✶NATAL','NATAL✶HOHOHO'],15);
-  bloco('fita',183,234,['✶✶✶'],15);
-  for(const px of[40,216])bloco('tampa',px,195,['HOHOHO✶HOHOHO'],3);
-  bloco('fitat',183,195,['✶✶✶'],3);
-  laco();avancar(0);
-}
-function avancar(f){fase=f;$('dica').textContent=DICAS[f]}
+    <a class="credito" href="https://www.instagram.com/thedesignely/" target="_blank" rel="noopener noreferrer">inspirado em @thedesignely</a>
 
-// Barulho de papel rasgando, gerado no próprio navegador
-function rasgo(){
-  if(!comSom||performance.now()-ultimoSom<90)return;
-  ultimoSom=performance.now();
-  const Ctx=window.AudioContext||window.webkitAudioContext;
-  if(!Ctx)return;
-  audio=audio||new Ctx();audio.resume();
-  const n=Math.floor(audio.sampleRate*.16),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
-  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)*(Math.random()<.35?1:.15);
-  const fonte=audio.createBufferSource(),filtro=audio.createBiquadFilter();
-  fonte.buffer=buf;filtro.type='highpass';filtro.frequency.value=1500+Math.random()*1500;
-  fonte.connect(filtro).connect(audio.destination);fonte.start();
-}
-function soltar(l){l.cai=true;l.vx=(Math.random()-.5)*5;l.vy=-Math.random()*4}
-function desatar(){L.forEach(l=>{if(['laco','fita','fitat'].includes(l.tipo))soltar(l)});avancar(1)}
-function rasgar(px,py,raio){
-  const p=L.filter(l=>l.tipo==='papel');
-  const novos=p.filter(l=>!l.cai&&Math.hypot(l.x+5-px,l.y+6-py)<raio);
-  if(!novos.length)return;
-  novos.forEach(soltar);rasgo();
-  if(p.filter(l=>l.cai).length>p.length*.65){p.forEach(l=>l.cai||soltar(l));avancar(2)}
-}
-// Sorteia sem repetir até passar pelas 4 surpresas
-function sortear(){
-  if(!sacola.length){
-    sacola=[0,1,2,3].sort(()=>Math.random()-.5);
-    if(sacola[3]===ultima)sacola.reverse();
-  }
-  ultima=sacola.pop();
-  return ultima<3?ARTES[ultima]:{legenda:MENSAGENS[Math.floor(Math.random()*MENSAGENS.length)]};
-}
-function abrir(){
-  surpresa=sortear();avancar(3);
-  for(let i=0;i<120;i++)conf.push({x:200,y:240,vx:(Math.random()-.5)*9,vy:-Math.random()*11-2,ch:'✶❄♥✦'[i%4],cor:tema[2+i%3]});
-}
-function mostrarSurpresa(){
-  const sobe=(1-tampa)*120;
-  x.save();x.beginPath();x.rect(0,0,400,232);x.clip();x.fillStyle=tema[1];
-  const linhas=[''];
-  x.font='800 20px Montserrat,sans-serif';
-  for(const p of surpresa.legenda.split(' ')){
-    const t=(linhas.at(-1)+' '+p).trim();
-    if(x.measureText(t).width>340&&linhas.at(-1))linhas.push(p);else linhas[linhas.length-1]=t;
-  }
-  const arte=surpresa.linhas;
-  linhas.forEach((l,i)=>x.fillText(l,200,(arte?30:160)+i*28+sobe));
-  if(arte){
-    x.font='700 22px monospace';
-    arte.forEach((l,i)=>[...l].forEach((ch,k)=>x.fillText(ch,200+(k-(l.length-1)/2)*13,215-(arte.length-1-i)*23+sobe)));
-  }
-  x.restore();
-}
-function ponto(e){const r=c.getBoundingClientRect();return[(e.clientX-r.left)*400/r.width,(e.clientY-r.top)*480/r.height]}
-c.onpointerdown=e=>{
-  const[px,py]=ponto(e);arrastando=true;c.setPointerCapture(e.pointerId);
-  if(fase===0&&py<200&&py>125)desatar();
-  else if(fase===1)rasgar(px,py,28);
-  else if(fase===2&&py>185)abrir();
-};
-c.onpointermove=e=>{if(arrastando&&fase===1)rasgar(...ponto(e),28)};
-c.onpointerup=c.onpointercancel=()=>arrastando=false;
-$('passo').onclick=()=>{
-  if(fase===0)desatar();else if(fase===1)rasgar(80+Math.random()*240,260+Math.random()*140,90);else if(fase===2)abrir();
-};
-$('de').onclick=novo;
-$('som').onclick=e=>{comSom=!comSom;e.target.textContent=comSom?'Som ligado':'Som desligado';e.target.setAttribute('aria-pressed',comSom)};
-
-function pintar(i){
-  tema=temas[i].cores;
-  document.documentElement.style.setProperty('--bg',tema[0]);
-  document.documentElement.style.setProperty('--ink',tema[1]);
-  [...$('cores').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
-}
-temas.forEach((t,i)=>{
-  const b=document.createElement('button');
-  b.style.background=`linear-gradient(135deg,${t.cores[0]} 50%,${t.cores[2]} 50%)`;
-  b.setAttribute('aria-label','Cor '+t.nome);b.title=t.nome;
-  b.onclick=()=>pintar(i);$('cores').append(b);
-});
-
-function desenhar(){
-  x.clearRect(0,0,400,480);
-  x.textAlign='center';x.textBaseline='middle';
-  if(surpresa){tampa=Math.min(1,tampa+.025);mostrarSurpresa()}
-  x.font='800 12px Montserrat,sans-serif';
-  L.forEach(l=>{
-    if(l.cai){l.vy+=.3;l.x+=l.vx;l.y+=l.vy;l.r+=l.vx*.05}
-    if(l.y>500)return;
-    const ehTampa=l.tipo==='tampa';
-    x.globalAlpha=ehTampa?1-tampa:1;
-    x.fillStyle=l.tipo==='caixa'?'#a9713f':l.tipo==='papel'?(l.ch==='✶'?tema[4]:tema[2]):ehTampa?tema[3]:tema[4];
-    x.save();x.translate(l.x+5,l.y+6-(ehTampa?150*tampa:0));x.rotate(l.r);x.fillText(l.ch,0,0);x.restore();
-  });
-  x.globalAlpha=1;
-  conf.forEach(p=>{p.vy+=.25;p.vx*=.98;p.vy*=.97;p.x+=p.vx;p.y+=p.vy;x.fillStyle=p.cor;x.fillText(p.ch,p.x,p.y)});
-  conf=conf.filter(p=>p.y<500);
-  requestAnimationFrame(desenhar);
-}
-pintar(0);novo();desenhar();
-</script>
-</body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
