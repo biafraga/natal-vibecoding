@@ -138,6 +138,106 @@ const cookie: Design = {
   },
 };
 
+const reindeer: Design = {
+  caption: 'O Rodolfo passou pra te ver!',
+  word: 'RENA',
+  top: 206,
+  half: 112,
+  hit(x, y) {
+    const X = mirror(x);
+    if (dot(X, y, CENTER_X + 3 * cellW, 296)) return { kind: 'hole' };
+    if (dot(X, y, CENTER_X + 3 * cellW, 287)) return { kind: 'spark', glyph: '.' };
+    for (const [sx, sy] of [[444, 368], [450, 370], [456, 368]]) if (dot(x, y, sx, sy)) return { kind: 'hole' };
+    // o nariz vermelho do Rodolfo, com um brilhinho
+    if (dot(x, y, CENTER_X - cellW, 342)) return { kind: 'spark', glyph: '*' };
+    if (ellipse(x, y, CENTER_X, 346, 13, 10)) return { kind: 'accent', glyph: '@' };
+    // chifres
+    if (capsule(X, y, 470, 264, 500, 216, 7) || capsule(X, y, 488, 240, 526, 226, 6) ||
+      capsule(X, y, 526, 226, 534, 212, 5) || capsule(X, y, 498, 220, 486, 208, 5)) return { kind: 'shade' };
+    if (triangle(X, y, [492, 284], [524, 268], [496, 300])) return { kind: 'accent' };
+    if (triangle(X, y, [486, 278], [536, 258], [496, 304])) return { kind: 'body' };
+    // cachecol
+    if (y > 384 && y < 396 && Math.abs(x - CENTER_X) < 52) return { kind: 'ribbon', glyph: '=' };
+    if (box(x, y, 472, 394, 486, 424)) return { kind: 'ribbon', glyph: ':' };
+    if (ellipse(x, y, CENTER_X, 300, 44, 50) || ellipse(x, y, CENTER_X, 352, 31, 26) || ellipse(x, y, CENTER_X, 430, 60, 44)) {
+      // focinho mais claro que a cabeça
+      return { kind: ellipse(x, y, CENTER_X, 356, 27, 21) ? 'warm' : 'body' };
+    }
+    return null;
+  },
+};
+
+const hat: Design = {
+  caption: 'Ho ho ho! Agora você é o Noel.',
+  word: 'HOHO',
+  top: 218,
+  half: 120,
+  hit(x, y) {
+    for (const [sx, sy] of [[364, 248], [356, 330], [548, 350], [420, 226]]) if (dot(x, y, sx, sy)) return { kind: 'spark', glyph: '+' };
+    const fluffy = () => ({ kind: 'body' as const, glyph: 'oO@o'[Math.floor(noise(x, y) * 4)] });
+    if (circle(x, y, 538, 268, 19)) return fluffy();
+    if (box(x, y, 366, 384, 534, 424) && !(x < 372 && y < 390) && !(x > 528 && y < 390)) return fluffy();
+    // o cone do gorro caindo pro lado, com a ponta molinha
+    if (triangle(x, y, [376, 386], [524, 386], [468, 236]) || capsule(x, y, 470, 240, 528, 262, 13)) {
+      const fold = (x - CENTER_X) * .35 + y;
+      return { kind: fold % 34 < 4 ? 'shade' : 'accent' };
+    }
+    return null;
+  },
+};
+
+const tree: Design = {
+  caption: 'Uma árvore só pra você!',
+  word: 'NATAL',
+  top: 206,
+  half: 96,
+  hit(x, y) {
+    if (circle(x, y, CENTER_X, 214, 9) || capsule(x, y, CENTER_X - 13, 214, CENTER_X + 13, 214, 2.5)) return { kind: 'spark', glyph: '*' };
+    const balls: Array<[number, number, Kind]> = [
+      [434, 276, 'ribbon'], [470, 266, 'accent'], [412, 326, 'accent'], [458, 316, 'ribbon'], [494, 330, 'ribbon'],
+      [404, 386, 'ribbon'], [446, 372, 'accent'], [488, 384, 'accent'], [520, 392, 'ribbon'], [430, 244, 'accent'],
+    ];
+    for (const [bx, by, kind] of balls) if (dot(x, y, bx, by)) return { kind, glyph: '@' };
+    const inTree = triangle(x, y, [450, 222], [400, 294], [500, 294]) || triangle(x, y, [450, 258], [384, 346], [516, 346]) ||
+      triangle(x, y, [450, 306], [366, 404], [534, 404]);
+    if (inTree) {
+      // pisca-pisca: um festão em zigue-zague descendo a árvore
+      if (capsule(x, y, 418, 288, 482, 272, 2.6) || capsule(x, y, 398, 338, 506, 316, 2.6) || capsule(x, y, 380, 398, 524, 372, 2.6)) {
+        return { kind: 'warm', glyph: '~' };
+      }
+      return { kind: 'body' };
+    }
+    if (box(x, y, 436, 404, 464, 440)) return { kind: 'shade', glyph: '#' };
+    return null;
+  },
+};
+
+const cane: Design = {
+  caption: 'Uma bengalinha docinha!',
+  word: 'DOCE',
+  top: 214,
+  half: 96,
+  hit(x, y) {
+    for (const [sx, sy] of [[376, 250], [530, 330], [370, 380], [528, 226]]) if (dot(x, y, sx, sy)) return { kind: 'spark', glyph: '+' };
+    // lacinho amarrado na bengala
+    if (circle(x, y, 432, 330, 7)) return { kind: 'spark', glyph: '@' };
+    const left = ellipse(x, y, 404, 326, 26, 13);
+    const right = ellipse(x, y, 460, 326, 26, 13);
+    if ((left && !ellipse(x, y, 404, 326, 12, 5)) || (right && !ellipse(x, y, 460, 326, 12, 5)) ||
+      capsule(x, y, 426, 338, 410, 372, 5) || capsule(x, y, 438, 338, 454, 372, 5)) return { kind: 'ribbon' };
+    // gancho de cima (meio anel) + cabo reto + pontinha do gancho
+    const d = Math.hypot(x - 468, y - 262);
+    const hook = y <= 262 && d >= 24 && d <= 48;
+    const stick = capsule(x, y, 432, 262, 432, 440, 12);
+    const tip = capsule(x, y, 504, 262, 504, 290, 12);
+    if (hook || stick || tip) {
+      // listras na diagonal, como bengala de verdade
+      return { kind: (x + y) % 30 < 14 ? 'accent' : 'body' };
+    }
+    return null;
+  },
+};
+
 const starPoints = Array.from({ length: 10 }, (_, i) => {
   const angle = -Math.PI / 2 + i * Math.PI / 5;
   const r = i % 2 ? 40 : 92;
@@ -177,20 +277,22 @@ const star = (caption: string): Design => ({
 
 /* ---------- sorteio ---------- */
 
+const designs = [cat, snowman, cookie, reindeer, hat, tree, cane];
+
 export type Surprise = Design;
 
-/** Sorteia sem repetir até passar pelas 4 surpresas (3 desenhos + 1 mensagem). */
+/** Sorteia sem repetir até passar por todas as surpresas (7 desenhos + 1 mensagem). */
 export class SurpriseBag {
   private bag: number[] = [];
   private last = -1;
 
   next(): Surprise {
     if (!this.bag.length) {
-      this.bag = [0, 1, 2, 3].sort(() => Math.random() - .5);
+      this.bag = [...designs.keys(), designs.length].sort(() => Math.random() - .5);
       if (this.bag[this.bag.length - 1] === this.last) this.bag.reverse();
     }
     this.last = this.bag.pop()!;
-    if (this.last < 3) return [cat, snowman, cookie][this.last];
+    if (this.last < designs.length) return designs[this.last];
     return star(messages[Math.floor(Math.random() * messages.length)]);
   }
 }
